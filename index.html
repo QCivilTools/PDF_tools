@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   THEME SYSTEM
+════════════════════════════════════════ */
+:root {
+  --font-ui: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Outfit', sans-serif;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --transition: 0.15s ease;
+}
+
+/* ── THEME: Midnight (default) ── */
+[data-theme="midnight"] {
+  --bg:        #080c14;
+  --bg2:       #0e1420;
+  --bg3:       #141c2e;
+  --bg4:       #1a2438;
+  --border:    #1e2d45;
+  --border2:   #2a3f60;
+  --accent:    #4d9fff;
+  --accent2:   #7dbfff;
+  --accent-bg: rgba(77,159,255,0.1);
+  --text:      #c8daf4;
+  --text2:     #6080a8;
+  --text3:     #3d5578;
+  --danger:    #ff5555;
+  --success:   #4dff91;
+  --warning:   #ffbe4d;
+  --purple:    #c084fc;
+  --page-bg:   #ffffff;
+  --shadow:    0 8px 32px rgba(0,0,0,0.6);
+  --glow:      0 0 20px rgba(77,159,255,0.15);
+}
+
+/* ── THEME: Ember ── */
+[data-theme="ember"] {
+  --bg:        #0d0900;
+  --bg2:       #170f00;
+  --bg3:       #201500;
+  --bg4:       #2a1c00;
+  --border:    #3a2500;
+  --border2:   #5a3800;
+  --accent:    #f0a020;
+  --accent2:   #ffc84a;
+  --accent-bg: rgba(240,160,32,0.1);
+  --text:      #f0d8a0;
+  --text2:     #886040;
+  --text3:     #553a20;
+  --danger:    #ff4444;
+  --success:   #60d060;
+  --warning:   #ffcc00;
+  --purple:    #e080ff;
+  --page-bg:   #fffef8;
+  --shadow:    0 8px 32px rgba(0,0,0,0.7);
+  --glow:      0 0 20px rgba(240,160,32,0.12);
+}
+
+/* ── THEME: Chalk ── */
+[data-theme="chalk"] {
+  --bg:        #f4f1eb;
+  --bg2:       #ede9e0;
+  --bg3:       #e6e0d4;
+  --bg4:       #ddd6c8;
+  --border:    #c8bfb0;
+  --border2:   #b0a898;
+  --accent:    #c0392b;
+  --accent2:   #e74c3c;
+  --accent-bg: rgba(192,57,43,0.08);
+  --text:      #2c2017;
+  --text2:     #6b5a48;
+  --text3:     #9a8870;
+  --danger:    #c0392b;
+  --success:   #27ae60;
+  --warning:   #d68910;
+  --purple:    #8e44ad;
+  --page-bg:   #ffffff;
+  --shadow:    0 4px 20px rgba(0,0,0,0.12);
+  --glow:      0 0 0 1px rgba(192,57,43,0.1);
+}
+
+/* ── THEME: Neon ── */
+[data-theme="neon"] {
+  --bg:        #020408;
+  --bg2:       #04080f;
+  --bg3:       #060d18;
+  --bg4:       #081220;
+  --border:    #001a33;
+  --border2:   #003366;
+  --accent:    #00ffcc;
+  --accent2:   #66ffee;
+  --accent-bg: rgba(0,255,204,0.08);
+  --text:      #b0fff0;
+  --text2:     #206655;
+  --text3:     #104433;
+  --danger:    #ff0066;
+  --success:   #00ff66;
+  --warning:   #ffff00;
+  --purple:    #cc00ff;
+  --page-bg:   #ffffff;
+  --shadow:    0 8px 40px rgba(0,0,0,0.9);
+  --glow:      0 0 30px rgba(0,255,204,0.08);
+}
+
+/* ── THEME: Forest ── */
+[data-theme="forest"] {
+  --bg:        #060d08;
+  --bg2:       #0a1410;
+  --bg3:       #0f1c16;
+  --bg4:       #14231c;
+  --border:    #1a3025;
+  --border2:   #264838;
+  --accent:    #4dcc80;
+  --accent2:   #80e6a8;
+  --accent-bg: rgba(77,204,128,0.1);
+  --text:      #c0e8d0;
+  --text2:     #507060;
+  --text3:     #305040;
+  --danger:    #ff6666;
+  --success:   #66ff99;
+  --warning:   #ffcc55;
+  --purple:    #aa88ff;
+  --page-bg:   #ffffff;
+  --shadow:    0 8px 32px rgba(0,0,0,0.65);
+  --glow:      0 0 24px rgba(77,204,128,0.1);
+}
+
+/* ════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ════════════════════════════════════════
+   HEADER
+════════════════════════════════════════ */
+#header {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 12px;
+  z-index: 100;
+  position: relative;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.logo sup {
+  font-size: 0.45rem;
+  color: var(--text3);
+  font-weight: 400;
+  letter-spacing: 2px;
+  vertical-align: super;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+/* ── Tabs ── */
+.nav-tabs {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: 0;
+}
+.nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+  user-select: none;
+  letter-spacing: 0.2px;
+}
+.nav-tab:hover { color: var(--text); background: var(--accent-bg); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-tab .tab-ico { font-size: 0.9rem; }
+
+/* ── Header right ── */
+.hdr-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.file-info {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text3);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-info span { color: var(--accent2); }
+
+/* ── Theme picker ── */
+.theme-picker {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.theme-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.theme-dot:hover { transform: scale(1.2); }
+.theme-dot.active { border-color: var(--text); }
+.theme-dot[data-t="midnight"] { background: #4d9fff; }
+.theme-dot[data-t="ember"]    { background: #f0a020; }
+.theme-dot[data-t="chalk"]    { background: #c0392b; box-shadow: inset 0 0 0 2px rgba(0,0,0,0.1); }
+.theme-dot[data-t="neon"]     { background: #00ffcc; }
+.theme-dot[data-t="forest"]   { background: #4dcc80; }
+
+/* ════════════════════════════════════════
+   BUTTONS
+════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  transition: all var(--transition);
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+  line-height: 1;
+}
+.btn:hover:not(:disabled) { border-color: var(--border2); color: var(--text); background: var(--bg4); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: #000; border: none; font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: var(--accent2); box-shadow: var(--glow); }
+.btn.danger:hover:not(:disabled)  { border-color: var(--danger);  color: var(--danger);  background: rgba(255,85,85,0.08); }
+.btn.success:hover:not(:disabled) { border-color: var(--success); color: var(--success); background: rgba(77,255,145,0.06); }
+.btn.accent { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.btn.accent:hover:not(:disabled) { background: var(--accent-bg); opacity: 0.85; }
+.btn.sm { font-size: 0.58rem; padding: 3px 7px; }
+.btn.lg { font-size: 0.72rem; padding: 8px 18px; }
+.btn.icon-only { padding: 5px 7px; }
+
+/* ════════════════════════════════════════
+   TAB PAGES
+════════════════════════════════════════ */
+.tab-page { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.tab-page.active { display: flex; }
+
+.body-wrap {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ════════════════════════════════════════
+   TOOLBAR
+════════════════════════════════════════ */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.tb-sep { width: 1px; height: 20px; background: var(--border); margin: 0 5px; }
+.tb-group { display: flex; gap: 3px; align-items: center; }
+.tb-label {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  color: var(--text3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 0 3px;
+}
+
+/* ════════════════════════════════════════
+   VIEWER TAB
+════════════════════════════════════════ */
+#viewer-toolbar { flex-shrink: 0; }
+
+#viewer-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  overflow: hidden;
+}
+
+/* Thumbnails sidebar */
+.viewer-thumbs {
+  border-right: 1px solid var(--border);
+  background: var(--bg2);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.vt-header {
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--text3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.vt-list { padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.vt-item {
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all var(--transition);
+  position: relative;
+  background: var(--bg3);
+}
+.vt-item:hover { border-color: var(--border2); }
+.vt-item.active { border-color: var(--accent); box-shadow: var(--glow); }
+.vt-item canvas { width: 100%; display: block; }
+.vt-item .vt-pg {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text3);
+  text-align: center;
+  padding: 3px 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+}
+.vt-item.active .vt-pg { color: var(--accent); }
+
+/* Main viewer canvas */
+.viewer-main {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px;
+  background: var(--bg);
+  gap: 16px;
+}
+.viewer-page-wrap {
+  position: relative;
+  box-shadow: var(--shadow);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.viewer-page-wrap canvas { display: block; }
+.viewer-page-num {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text3);
+  text-align: center;
+  margin-top: -8px;
+}
+
+/* Empty viewer */
+#viewer-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 40px;
+}
+#viewer-empty .ve-ico { font-size: 4rem; opacity: 0.3; }
+#viewer-empty .ve-title { font-size: 1.1rem; font-weight: 600; color: var(--text2); }
+#viewer-empty .ve-sub { font-family: var(--font-mono); font-size: 0.63rem; color: var(--text3); line-height: 2; }
+
+/* ════════════════════════════════════════
+   ORGANIZER TAB
+════════════════════════════════════════ */
+#organizer-toolbar { flex-shrink: 0; }
+
+.org-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  overflow: hidden;
+}
+
+/* Page grid */
+.org-canvas {
+  overflow: auto;
+  padding: 20px;
+  position: relative;
+  background: var(--bg);
+}
+
+.page-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-content: flex-start;
+}
+
+/* Page card */
+.page-card {
+  --pw: 110px;
+  --ph: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+.page-card.selected .page-thumb { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-bg), var(--glow); }
+.page-card.dragging { opacity: 0.25; }
+.page-card.drag-before::before,
+.page-card.drag-after::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 18px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--accent);
+  z-index: 5;
+}
+.page-card.drag-before::before { left: -9px; }
+.page-card.drag-after::after  { right: -9px; }
+
+.page-thumb {
+  width: var(--pw);
+  height: var(--ph);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.12s, box-shadow 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.page-thumb canvas { max-width: 100%; max-height: 100%; display: block; }
+.page-thumb .ph-placeholder {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: var(--text3); font-family: var(--font-mono); font-size: 0.5rem;
+}
+.page-thumb .ph-placeholder .ph-ico { font-size: 1.6rem; opacity: 0.3; }
+
+/* Badges */
+.page-badge {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.45rem;
+  font-weight: 600;
+  padding: 1px 4px;
+  border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+.badge-rot { top: 3px; right: 3px; background: var(--warning); color: #000; }
+.badge-new { top: 3px; left: 3px; background: var(--success); color: #000; }
+
+/* Quick action overlay */
+.page-quick {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.page-card:hover .page-quick { opacity: 1; }
+.pq { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.7); color: var(--text); cursor: pointer; font-size: 0.7rem;
+      display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
+.pq:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+.pq.del:hover { background: var(--danger); border-color: var(--danger); }
+
+.page-label {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--text3);
+  text-align: center;
+  line-height: 1.4;
+}
+.page-label .pl-n { color: var(--text2); font-weight: 500; }
+.page-label .pl-s { font-size: 0.5rem; }
+
+/* Org side panel */
+.org-side {
+  border-left: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.side-hdr {
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.side-body {
+  flex: 1; overflow-y: auto; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.side-section h5 {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text3);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 5px;
+}
+.side-section h5::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.side-btn {
+  width: 100%;
+  display: flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  padding: 6px 9px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  transition: all var(--transition);
+  text-align: left;
+  margin-bottom: 3px;
+}
+.side-btn:last-child { margin-bottom: 0; }
+.side-btn:hover:not(:disabled) { color: var(--text); border-color: var(--border2); background: var(--bg4); }
+.side-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.side-btn.danger:hover:not(:disabled)  { color: var(--danger);  border-color: var(--danger);  background: rgba(255,85,85,0.07); }
+.side-btn.success:hover:not(:disabled) { color: var(--success); border-color: var(--success); background: rgba(77,255,145,0.06); }
+.side-btn.info:hover:not(:disabled)    { color: var(--accent);  border-color: var(--accent);  background: var(--accent-bg); }
+.sb-ico { font-size: 0.85rem; width: 14px; text-align: center; }
+
+.sel-badge {
+  background: var(--accent-bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 5px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.range-inp {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 8px;
+  width: 100%;
+  margin-bottom: 5px;
+}
+.range-inp:focus { outline: none; border-color: var(--accent); }
+.inp-label { font-family: var(--font-mono); font-size: 0.55rem; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; display: block; }
+
+/* ════════════════════════════════════════
+   MERGE TAB
+════════════════════════════════════════ */
+.merge-body {
+  flex: 1; overflow: auto; padding: 24px;
+  display: flex; flex-direction: column; gap: 20px; align-items: center;
+}
+.merge-card {
+  width: 100%; max-width: 700px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.mc-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.mc-title { font-weight: 600; font-size: 0.85rem; color: var(--text); }
+.mc-badge { font-family: var(--font-mono); font-size: 0.58rem; color: var(--accent); background: var(--accent-bg); border: 1px solid var(--accent); border-radius: 3px; padding: 2px 7px; }
+
+/* Drop zone */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 36px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin: 18px;
+  background: var(--bg3);
+}
+.drop-zone:hover, .drop-zone.over {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.dz-ico { font-size: 2.5rem; margin-bottom: 10px; }
+.dz-title { font-size: 0.92rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.dz-sub { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text2); }
+
+/* Merge file list */
+.merge-list { padding: 0 18px; display: flex; flex-direction: column; gap: 4px; }
+.merge-item {
+  display: grid;
+  grid-template-columns: 24px 1fr 70px 60px 50px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: grab;
+  transition: all var(--transition);
+  user-select: none;
+}
+.merge-item:hover { border-color: var(--border2); }
+.merge-item.dragging { opacity: 0.25; }
+.merge-item.drag-over-top { border-top: 2px solid var(--accent); }
+.merge-item.drag-over-bot { border-bottom: 2px solid var(--accent); }
+.mi-num { font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); text-align: center; font-weight: 500; }
+.mi-name { font-size: 0.75rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-name-sub { font-family: var(--font-mono); font-size: 0.54rem; color: var(--text2); }
+.mi-size { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text3); text-align: right; }
+.mi-pages { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text2); text-align: center; }
+.mi-actions { display: flex; gap: 3px; justify-content: center; }
+.mi-btn { width: 22px; height: 22px; border-radius: 3px; border: 1px solid var(--border); background: var(--bg2); color: var(--text3); cursor: pointer; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
+.mi-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+.merge-hint { padding: 8px 18px; font-family: var(--font-mono); font-size: 0.56rem; color: var(--text3); text-align: center; letter-spacing: 0.5px; }
+
+.merge-footer {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.mf-stats { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text3); flex: 1; }
+.mf-stats em { color: var(--accent2); font-style: normal; }
+
+.out-name-wrap { display: flex; align-items: center; gap: 6px; }
+.out-inp {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 8px;
+  width: 150px;
+}
+.out-inp:focus { outline: none; border-color: var(--accent); }
+.out-ext { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text3); }
+
+/* ════════════════════════════════════════
+   SPLIT TAB
+════════════════════════════════════════ */
+.split-body {
+  flex: 1; overflow: auto; padding: 24px;
+  display: flex; flex-direction: column; gap: 20px; align-items: center;
+}
+.split-card {
+  width: 100%; max-width: 640px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.split-section { padding: 18px; border-bottom: 1px solid var(--border); }
+.split-section:last-child { border-bottom: none; }
+.ss-title { font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+.mode-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.mode-opt {
+  padding: 12px 10px;
+  background: var(--bg3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--transition);
+}
+.mode-opt:hover { border-color: var(--border2); }
+.mode-opt.active { border-color: var(--accent); background: var(--accent-bg); }
+.mode-opt .mo-ico { font-size: 1.4rem; margin-bottom: 5px; }
+.mode-opt .mo-label { font-size: 0.72rem; font-weight: 600; color: var(--text); }
+.mode-opt .mo-sub { font-family: var(--font-mono); font-size: 0.55rem; color: var(--text2); margin-top: 2px; }
+.mode-opt.active .mo-label { color: var(--accent); }
+
+.field { margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field label { display: block; font-family: var(--font-mono); font-size: 0.57rem; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; }
+.field input, .field select {
+  font-family: var(--font-mono); font-size: 0.68rem;
+  background: var(--bg3); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 6px 9px; width: 100%;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+.field select option { background: var(--bg3); }
+
+.split-preview {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  line-height: 1.9;
+}
+.sp-count { color: var(--accent); font-weight: 500; }
+
+/* ════════════════════════════════════════
+   MODAL
+════════════════════════════════════════ */
+.modal-bg {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 500;
+  display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  width: 460px; max-height: 82vh;
+  overflow-y: auto;
+  padding: 22px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.8);
+  animation: modalIn 0.2s ease;
+}
+@keyframes modalIn { from { transform: scale(0.95) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal h3 { font-size: 0.92rem; font-weight: 700; color: var(--accent); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.modal-note { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text2); background: var(--bg3); border-radius: var(--radius); border-left: 2px solid var(--accent); padding: 8px 10px; margin-bottom: 12px; line-height: 1.8; }
+.modal-btns { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+
+/* ════════════════════════════════════════
+   PROGRESS & TOAST
+════════════════════════════════════════ */
+#prog-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 3px; background: var(--accent);
+  z-index: 9999; transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+  box-shadow: 0 0 12px var(--accent);
+}
+
+#toast {
+  position: fixed; bottom: 22px; left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  font-family: var(--font-mono); font-size: 0.68rem;
+  padding: 9px 16px; border-radius: var(--radius);
+  z-index: 9999; opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+  white-space: nowrap; pointer-events: none;
+}
+#toast.ok  { background: var(--success); color: #000; }
+#toast.err { background: var(--danger);  color: #fff; }
+#toast.inf { background: var(--accent);  color: #000; }
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ════════════════════════════════════════
+   GLOBAL DROP OVERLAY
+════════════════════════════════════════ */
+#global-drop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.82);
+  z-index: 900;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; border: 3px dashed var(--accent);
+  pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+#global-drop.show { opacity: 1; pointer-events: all; }
+#global-drop .gd-ico { font-size: 4rem; }
+#global-drop .gd-t { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+#global-drop .gd-s { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text2); }
+
+/* ════════════════════════════════════════
+   MISC
+════════════════════════════════════════ */
+.tip {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text3);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.empty-page {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 40px;
+}
+.empty-page .ep-ico { font-size: 3.5rem; opacity: 0.25; }
+.empty-page .ep-t { font-size: 1rem; font-weight: 600; color: var(--text2); }
+.empty-page .ep-s { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text3); line-height: 2; }
+.feature-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
+.ftag { font-family: var(--font-mono); font-size: 0.55rem; color: var(--text3); border: 1px solid var(--border); border-radius: 3px; padding: 2px 7px; }
+
+#zoom-val { font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent2); min-width: 36px; text-align: center; }
+
+.continuous-hint { font-family: var(--font-mono); font-size: 0.58rem; color: var(--text3); text-align: center; padding: 6px; border-bottom: 1px solid var(--border); }
+</style>
+</head>
+<body data-theme="midnight">
+
+<div id="prog-bar"></div>
+<div id="toast"></div>
+
+<!-- Global drop overlay -->
+<div id="global-drop">
+  <div class="gd-ico">📄</div>
+  <div class="gd-t">Drop PDF to open</div>
+  <div class="gd-s">Opens in the active tab</div>
+</div>
+
+<!-- ═══════ HEADER ═══════ -->
+<div id="header">
+  <div class="logo">PDF Studio<sup>all-in-one</sup></div>
+
+  <nav class="nav-tabs">
+    <div class="nav-tab active" data-tab="viewer">   <span class="tab-ico">👁</span> Viewer</div>
+    <div class="nav-tab"        data-tab="organizer"><span class="tab-ico">🗂</span> Organizer</div>
+    <div class="nav-tab"        data-tab="merge">    <span class="tab-ico">🔗</span> Merge</div>
+    <div class="nav-tab"        data-tab="split">    <span class="tab-ico">⚡</span> Split</div>
+  </nav>
+
+  <div class="hdr-right">
+    <div class="file-info" id="hdr-file-info">No file open</div>
+
+    <div class="theme-picker" title="Choose theme">
+      <div class="theme-dot active" data-t="midnight" title="Midnight"></div>
+      <div class="theme-dot"        data-t="ember"    title="Ember"></div>
+      <div class="theme-dot"        data-t="chalk"    title="Chalk"></div>
+      <div class="theme-dot"        data-t="neon"     title="Neon"></div>
+      <div class="theme-dot"        data-t="forest"   title="Forest"></div>
+    </div>
+
+    <button class="btn primary" onclick="triggerFileOpen()">📂 Open PDF</button>
+    <input type="file" id="main-input" accept=".pdf,application/pdf" style="display:none" multiple onchange="onMainFileInput(event)">
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: VIEWER
+════════════════════════════════════════ -->
+<div class="tab-page active" id="tab-viewer">
+
+  <div class="toolbar" id="viewer-toolbar">
+    <div class="tb-group">
+      <span class="tb-label">Nav</span>
+      <button class="btn icon-only" id="v-first" onclick="viewGoTo(1)" title="First page">⇤</button>
+      <button class="btn icon-only" id="v-prev"  onclick="viewGoTo(viewPage-1)" title="Previous">‹</button>
+      <span id="zoom-val" style="margin:0 4px;font-family:var(--font-mono);font-size:0.62rem;color:var(--accent2);" id="v-pagenum">— / —</span>
+      <button class="btn icon-only" id="v-next"  onclick="viewGoTo(viewPage+1)" title="Next">›</button>
+      <button class="btn icon-only" id="v-last"  onclick="viewGoTo(9999)" title="Last page">⇥</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Zoom</span>
+      <button class="btn icon-only" id="v-zoom-out" onclick="setZoom(viewZoom-0.2)" title="Zoom out">−</button>
+      <span id="v-zoom-label" style="font-family:var(--font-mono);font-size:0.62rem;color:var(--accent2);min-width:38px;text-align:center;">100%</span>
+      <button class="btn icon-only" id="v-zoom-in"  onclick="setZoom(viewZoom+0.2)" title="Zoom in">+</button>
+      <button class="btn sm" onclick="setZoom(1)">100%</button>
+      <button class="btn sm" onclick="setZoom('fit')">Fit</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Mode</span>
+      <button class="btn sm" id="v-mode-single" onclick="setViewMode('single')" title="Single page">▣ Single</button>
+      <button class="btn sm" id="v-mode-cont"   onclick="setViewMode('continuous')" title="Continuous scroll">☰ Continuous</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <button class="btn sm" onclick="sendViewerToOrganizer()" title="Open in Organizer">🗂 Edit in Organizer</button>
+      <button class="btn sm success" onclick="exportCurrentPDF()" title="Download current PDF">⬇ Download</button>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;overflow:hidden;">
+    <div id="viewer-empty" class="empty-page">
+      <div class="ep-ico">📖</div>
+      <div class="ep-t">Open a PDF to read it</div>
+      <div class="ep-s">Drop a PDF anywhere, or use the Open button<br>Supports zoom, single-page & continuous scroll modes</div>
+      <div class="feature-tags">
+        <span class="ftag">Page thumbnails</span><span class="ftag">Zoom</span>
+        <span class="ftag">Continuous scroll</span><span class="ftag">Send to Organizer</span>
+      </div>
+    </div>
+    <div id="viewer-body" style="display:none;flex:1;overflow:hidden;">
+      <div class="viewer-thumbs" id="viewer-thumbs">
+        <div class="vt-header">Pages</div>
+        <div class="vt-list" id="vt-list"></div>
+      </div>
+      <div class="viewer-main" id="viewer-main"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: ORGANIZER
+════════════════════════════════════════ -->
+<div class="tab-page" id="tab-organizer">
+
+  <div class="toolbar" id="organizer-toolbar">
+    <div class="tb-group">
+      <span class="tb-label">Select</span>
+      <button class="btn sm" onclick="orgSelAll()">All</button>
+      <button class="btn sm" onclick="orgSelNone()">None</button>
+      <button class="btn sm" onclick="orgSelInv()">Inv</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Edit</span>
+      <button class="btn sm" id="ob-dup"    onclick="orgDuplicate()">⧉ Dup</button>
+      <button class="btn sm" id="ob-rcw"   onclick="orgRotate(90)">↻ CW</button>
+      <button class="btn sm" id="ob-rccw"  onclick="orgRotate(-90)">↺ CCW</button>
+      <button class="btn sm" id="ob-r180"  onclick="orgRotate(180)">↔ 180</button>
+      <button class="btn sm danger" id="ob-del" onclick="orgDelete()">✕ Del</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Move</span>
+      <button class="btn sm" id="ob-mf"  onclick="orgMove('first')">⇤</button>
+      <button class="btn sm" id="ob-ml"  onclick="orgMove('left')">←</button>
+      <button class="btn sm" id="ob-mr"  onclick="orgMove('right')">→</button>
+      <button class="btn sm" id="ob-mla" onclick="orgMove('last')">⇥</button>
+      <button class="btn sm" id="ob-sw"  onclick="orgSwap()" style="border-color:var(--purple);color:var(--purple)">⇆ Swap</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Insert</span>
+      <button class="btn sm" id="ob-ib" onclick="openInsertBlankModal()">+ Blank</button>
+      <button class="btn sm" id="ob-ip" onclick="openInsertPDFModal()" style="border-color:var(--accent);color:var(--accent)">+ From PDF</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <button class="btn sm success" id="ob-ex" onclick="orgExtract()">⎋ Extract</button>
+      <button class="btn primary" id="ob-exp" onclick="orgExport()">⬇ Export PDF</button>
+    </div>
+  </div>
+
+  <div class="org-body">
+    <!-- Canvas -->
+    <div class="org-canvas" id="org-canvas"
+         ondragover="orgCanvasDragOver(event)"
+         ondrop="orgCanvasDrop(event)">
+
+      <div id="org-empty" class="empty-page">
+        <div class="ep-ico">🗂</div>
+        <div class="ep-t">Open a PDF to organise its pages</div>
+        <div class="ep-s">Drag to reorder · Delete · Duplicate · Rotate<br>Swap · Insert blank · Insert from PDF · Extract</div>
+        <div class="feature-tags">
+          <span class="ftag">Drag reorder</span><span class="ftag">Delete</span><span class="ftag">Rotate</span>
+          <span class="ftag">Duplicate</span><span class="ftag">Swap</span><span class="ftag">Replace</span>
+          <span class="ftag">Insert PDF</span><span class="ftag">Extract</span>
+        </div>
+        <button class="btn primary" onclick="triggerFileOpen()" style="margin-top:12px">📂 Open PDF</button>
+      </div>
+
+      <div class="page-grid" id="page-grid"></div>
+
+    </div>
+
+    <!-- Side panel -->
+    <div class="org-side">
+      <div class="side-hdr">Actions</div>
+      <div class="side-body" id="org-side-body">
+        <div id="sp-no-file" style="color:var(--text3);font-family:var(--font-mono);font-size:0.6rem;text-align:center;padding:16px 0;line-height:2">Open a PDF file<br>to get started.</div>
+
+        <div class="side-section" id="sp-sel" style="display:none">
+          <h5>Selection</h5>
+          <div class="sel-badge" id="sp-sel-count">0 pages</div>
+          <button class="side-btn info"    onclick="orgDuplicate()">  <span class="sb-ico">⧉</span> Duplicate</button>
+          <button class="side-btn"         onclick="orgRotate(90)">   <span class="sb-ico">↻</span> Rotate 90° CW</button>
+          <button class="side-btn"         onclick="orgRotate(-90)">  <span class="sb-ico">↺</span> Rotate 90° CCW</button>
+          <button class="side-btn"         onclick="orgRotate(180)">  <span class="sb-ico">↔</span> Rotate 180°</button>
+          <button class="side-btn success" onclick="orgExtract()">    <span class="sb-ico">⎋</span> Extract to PDF</button>
+          <button class="side-btn"         onclick="openReplaceModal()"><span class="sb-ico">⇄</span> Replace pages</button>
+          <button class="side-btn"         onclick="orgSwap()" style="border-color:var(--purple);color:var(--purple)" id="sp-swap"><span class="sb-ico">⇆</span> Swap (2 pages)</button>
+          <button class="side-btn danger"  onclick="orgDelete()">     <span class="sb-ico">✕</span> Delete</button>
+        </div>
+
+        <div class="side-section" id="sp-insert" style="display:none">
+          <h5>Insert</h5>
+          <button class="side-btn info" onclick="openInsertBlankModal()"><span class="sb-ico">📄</span> Blank page</button>
+          <button class="side-btn info" onclick="openInsertPDFModal()">  <span class="sb-ico">📂</span> Pages from PDF</button>
+        </div>
+
+        <div class="side-section" id="sp-range" style="display:none">
+          <h5>Range Select</h5>
+          <span class="inp-label">Pages (e.g. 1-3, 5, 8)</span>
+          <input type="text" class="range-inp" id="range-inp" placeholder="1, 3-5, 8">
+          <button class="side-btn" onclick="orgSelectRange()"><span class="sb-ico">▣</span> Select range</button>
+        </div>
+
+        <div class="side-section" id="sp-export" style="display:none">
+          <h5>Export</h5>
+          <button class="side-btn success" onclick="orgExport()"><span class="sb-ico">⬇</span> Export full PDF</button>
+          <button class="side-btn"         onclick="sendOrgToSplit()"><span class="sb-ico">⚡</span> Send to Split tab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: MERGE
+════════════════════════════════════════ -->
+<div class="tab-page" id="tab-merge">
+  <div class="merge-body">
+    <div class="merge-card">
+      <div class="mc-header">
+        <span class="mc-title">File Queue</span>
+        <span class="mc-badge" id="merge-badge">0 files</span>
+      </div>
+
+      <div class="drop-zone" id="merge-dz" onclick="triggerMergeAdd()">
+        <div class="dz-ico">📄</div>
+        <div class="dz-title">Drop PDF files here</div>
+        <div class="dz-sub">or click to browse · multiple files OK</div>
+        <input type="file" id="merge-input" accept=".pdf,application/pdf" multiple style="display:none" onchange="onMergeInput(event)">
+      </div>
+
+      <div class="merge-list" id="merge-list"></div>
+      <div class="merge-hint" id="merge-hint" style="display:none">↕ Drag rows to reorder · sequence determines final PDF order</div>
+
+      <div class="merge-footer">
+        <div class="mf-stats" id="merge-stats">
+          <em id="ms-files">0</em> files · <em id="ms-pages">0</em> pages · <em id="ms-size">0 KB</em>
+        </div>
+        <div class="out-name-wrap">
+          <input type="text" class="out-inp" id="merge-out-name" value="merged" placeholder="output name">
+          <span class="out-ext">.pdf</span>
+        </div>
+        <button class="btn" onclick="clearMergeList()">✕ Clear</button>
+        <button class="btn primary" id="merge-btn" onclick="doMerge()" disabled>⬇ Merge & Download</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TAB: SPLIT
+════════════════════════════════════════ -->
+<div class="tab-page" id="tab-split">
+  <div class="split-body">
+
+    <!-- File drop -->
+    <div class="split-card">
+      <div class="split-section">
+        <div class="ss-title">Source PDF</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn primary" onclick="triggerSplitOpen()">📂 Open PDF</button>
+          <input type="file" id="split-input" accept=".pdf,application/pdf" style="display:none" onchange="onSplitInput(event)">
+          <div id="split-file-info" style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text2)">No file selected</div>
+        </div>
+      </div>
+
+      <!-- Mode -->
+      <div class="split-section">
+        <div class="ss-title">Split Mode</div>
+        <div class="mode-grid">
+          <div class="mode-opt active" data-mode="each" onclick="setSplitMode('each')">
+            <div class="mo-ico">📄</div>
+            <div class="mo-label">Per Page</div>
+            <div class="mo-sub">One PDF per page</div>
+          </div>
+          <div class="mode-opt" data-mode="every" onclick="setSplitMode('every')">
+            <div class="mo-ico">📑</div>
+            <div class="mo-label">Every N Pages</div>
+            <div class="mo-sub">Fixed-size chunks</div>
+          </div>
+          <div class="mode-opt" data-mode="ranges" onclick="setSplitMode('ranges')">
+            <div class="mo-ico">✂️</div>
+            <div class="mo-label">Custom Ranges</div>
+            <div class="mo-sub">Define each part</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="split-section" id="split-opts">
+        <div class="ss-title">Options</div>
+        <div class="field" id="split-n-field" style="display:none">
+          <label>Pages per file (N)</label>
+          <input type="number" id="split-n" value="2" min="1">
+        </div>
+        <div class="field" id="split-ranges-field" style="display:none">
+          <label>Ranges (comma-separated — e.g. 1-3, 4-6, 7)</label>
+          <input type="text" id="split-ranges" placeholder="1-3, 4-6, 7">
+        </div>
+        <div class="field">
+          <label>Output filename prefix</label>
+          <input type="text" id="split-prefix" value="split" placeholder="split">
+        </div>
+        <div class="split-preview" id="split-preview">Open a file to see preview.</div>
+      </div>
+
+      <div class="split-section" style="display:flex;justify-content:flex-end;gap:8px;align-items:center">
+        <div style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text3);flex:1" id="split-status"></div>
+        <button class="btn primary" id="split-btn" onclick="doSplit()" disabled>⚡ Split & Download</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL
+════════════════════════════════════════ -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal">
+    <h3 id="modal-title">—</h3>
+    <div id="modal-body"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" id="modal-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// PDF.js setup
+// ════════════════════════════════════════
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════
+let currentTheme = localStorage.getItem('pdfstudio-theme') || 'midnight';
+
+function applyTheme(t) {
+  currentTheme = t;
+  document.body.setAttribute('data-theme', t);
+  document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.t === t));
+  localStorage.setItem('pdfstudio-theme', t);
+}
+
+document.querySelectorAll('.theme-dot').forEach(d => {
+  d.addEventListener('click', () => applyTheme(d.dataset.t));
+});
+applyTheme(currentTheme);
+
+// ════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════
+let activeTab = 'viewer';
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const id = tab.dataset.tab;
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+    activeTab = id;
+    if (id === 'organizer') { orgRenderGrid(); orgUpdateUI(); }
+    if (id === 'split') updateSplitPreview();
+  });
+});
+
+// ════════════════════════════════════════
+// GLOBAL FILE OPEN
+// ════════════════════════════════════════
+function triggerFileOpen() {
+  document.getElementById('main-input').click();
+}
+
+function onMainFileInput(evt) {
+  const files = [...evt.target.files].filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  if (!files.length) return;
+  evt.target.value = '';
+
+  // If on merge tab, add all files to merge queue
+  if (activeTab === 'merge') {
+    files.forEach(f => mergeAddFile(f));
+    return;
+  }
+  // Otherwise open first file in viewer/organizer
+  loadMainFile(files[0]);
+}
+
+// Global drag/drop
+document.addEventListener('dragover', e => {
+  e.preventDefault();
+  document.getElementById('global-drop').classList.add('show');
+});
+document.addEventListener('dragleave', e => {
+  if (!e.relatedTarget) document.getElementById('global-drop').classList.remove('show');
+});
+document.addEventListener('drop', e => {
+  e.preventDefault();
+  document.getElementById('global-drop').classList.remove('show');
+  const pdfs = [...e.dataTransfer.files].filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  if (!pdfs.length) { toast('Only PDF files accepted', 'err'); return; }
+  if (activeTab === 'merge') { pdfs.forEach(f => mergeAddFile(f)); }
+  else if (activeTab === 'split') { loadSplitFile(pdfs[0]); }
+  else { loadMainFile(pdfs[0]); }
+});
+
+// ════════════════════════════════════════
+// SHARED STATE
+// ════════════════════════════════════════
+// Main file (shared between Viewer & Organizer)
+let mainFileName = '';
+let mainFileSize = 0;
+let mainPDFBytes = null;   // ArrayBuffer of opened file
+let mainPDFLib  = null;    // pdf-lib doc
+let mainPDFJS   = null;    // pdf.js doc
+
+// Organizer pages array
+let orgPages = [];
+// { id, origIndex, rotation, inserted, srcLabel, bytes, pdfJSDoc }
+let orgSelected = new Set();
+let orgDragSrcId = null;
+
+async function loadMainFile(file) {
+  progress(0.1);
+  try {
+    mainFileName = file.name;
+    mainFileSize = file.size;
+    mainPDFBytes = await file.arrayBuffer();
+
+    progress(0.3);
+    mainPDFLib = await PDFLib.PDFDocument.load(mainPDFBytes, { ignoreEncryption: true });
+    progress(0.5);
+    mainPDFJS  = await pdfjsLib.getDocument({ data: mainPDFBytes.slice(0) }).promise;
+    progress(0.7);
+
+    // Update header
+    document.getElementById('hdr-file-info').innerHTML =
+      `<span>${esc(mainFileName)}</span> · ${mainPDFJS.numPages} pg · ${fmtSize(mainFileSize)}`;
+
+    // Init organizer pages
+    orgPages = Array.from({ length: mainPDFJS.numPages }, (_, i) => ({
+      id: 'pg_' + Date.now() + '_' + i,
+      origIndex: i,
+      rotation: 0,
+      inserted: false,
+      srcLabel: '',
+      bytes: mainPDFBytes,
+      pdfJSDoc: null
+    }));
+    orgSelected.clear();
+
+    // Switch to viewer by default
+    if (activeTab === 'viewer' || activeTab === 'organizer') {
+      if (activeTab === 'viewer') initViewer();
+      else { orgRenderGrid(); orgUpdateUI(); }
+    } else {
+      initViewer(); // always load viewer data
+    }
+
+    toast('Opened: ' + mainFileName, 'ok');
+  } catch(e) {
+    toast('Failed to load: ' + e.message, 'err');
+    console.error(e);
+  }
+  progress(1);
+}
+
+function exportCurrentPDF() {
+  if (!mainPDFBytes) { toast('No file open', 'err'); return; }
+  dlBytes(mainPDFBytes, mainFileName || 'document.pdf');
+}
+
+// ════════════════════════════════════════
+// VIEWER
+// ════════════════════════════════════════
+let viewPage = 1;
+let viewZoom = 1;
+let viewMode = 'single'; // 'single' | 'continuous'
+let viewThumbsRendered = new Set();
+let viewPagesRendered  = new Set();
+
+function initViewer() {
+  viewPage = 1;
+  viewZoom = 1;
+  viewThumbsRendered.clear();
+  viewPagesRendered.clear();
+
+  document.getElementById('viewer-empty').style.display = 'none';
+  document.getElementById('viewer-body').style.display  = 'flex';
+
+  buildViewerThumbs();
+  renderViewerPage();
+  updateViewerUI();
+}
+
+function buildViewerThumbs() {
+  const list = document.getElementById('vt-list');
+  list.innerHTML = '';
+  const n = mainPDFJS.numPages;
+  for (let i = 1; i <= n; i++) {
+    const item = document.createElement('div');
+    item.className = 'vt-item' + (i === viewPage ? ' active' : '');
+    item.dataset.page = i;
+    item.innerHTML = `<div class="vt-pg">Page ${i}</div>`;
+    item.addEventListener('click', () => { viewGoTo(i); });
+    list.appendChild(item);
+    renderThumbAtIdx(i, item);
+  }
+}
+
+async function renderThumbAtIdx(pageNum, container) {
+  try {
+    const page = await mainPDFJS.getPage(pageNum);
+    const vp = page.getViewport({ scale: 0.3 });
+    const canvas = document.createElement('canvas');
+    canvas.width  = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    container.insertBefore(canvas, container.querySelector('.vt-pg'));
+  } catch(e) {}
+}
+
+async function renderViewerPage() {
+  const main = document.getElementById('viewer-main');
+  if (!mainPDFJS) return;
+
+  if (viewMode === 'single') {
+    main.innerHTML = '';
+    await renderSinglePage(viewPage, main);
+  } else {
+    // Continuous: render all pages
+    main.innerHTML = '';
+    const n = mainPDFJS.numPages;
+    for (let i = 1; i <= n; i++) {
+      await renderSinglePage(i, main, true);
+    }
+  }
+  // Sync thumb highlight
+  document.querySelectorAll('.vt-item').forEach(el => {
+    el.classList.toggle('active', +el.dataset.page === viewPage);
+  });
+}
+
+async function renderSinglePage(pageNum, container, isLabel = false) {
+  try {
+    const page = await mainPDFJS.getPage(pageNum);
+    const vp = page.getViewport({ scale: viewZoom });
+    const canvas = document.createElement('canvas');
+    canvas.width  = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'viewer-page-wrap';
+    wrap.dataset.page = pageNum;
+    wrap.appendChild(canvas);
+    container.appendChild(wrap);
+
+    if (viewMode === 'continuous') {
+      const lbl = document.createElement('div');
+      lbl.className = 'viewer-page-num';
+      lbl.textContent = `Page ${pageNum}`;
+      container.appendChild(lbl);
+    }
+  } catch(e) {}
+}
+
+function viewGoTo(n) {
+  if (!mainPDFJS) return;
+  viewPage = Math.max(1, Math.min(n, mainPDFJS.numPages));
+  if (viewMode === 'single') {
+    renderViewerPage();
+  } else {
+    // Scroll to page
+    const el = document.querySelector(`[data-page="${viewPage}"]`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  updateViewerUI();
+  document.querySelectorAll('.vt-item').forEach(el => el.classList.toggle('active', +el.dataset.page === viewPage));
+}
+
+function setZoom(z) {
+  if (!mainPDFJS) return;
+  if (z === 'fit') {
+    const main = document.getElementById('viewer-main');
+    mainPDFJS.getPage(viewPage).then(page => {
+      const vp = page.getViewport({ scale: 1 });
+      z = (main.clientWidth - 48) / vp.width;
+      viewZoom = Math.max(0.2, Math.min(z, 5));
+      renderViewerPage();
+      updateViewerUI();
+    });
+    return;
+  }
+  viewZoom = Math.max(0.2, Math.min(z, 5));
+  renderViewerPage();
+  updateViewerUI();
+}
+
+function setViewMode(m) {
+  viewMode = m;
+  document.getElementById('v-mode-single').classList.toggle('accent', m === 'single');
+  document.getElementById('v-mode-cont').classList.toggle('accent', m === 'continuous');
+  renderViewerPage();
+  updateViewerUI();
+}
+
+function updateViewerUI() {
+  const n = mainPDFJS ? mainPDFJS.numPages : 0;
+  document.getElementById('v-pagenum').textContent = n ? `${viewPage} / ${n}` : '— / —';
+  document.getElementById('v-zoom-label').textContent = Math.round(viewZoom * 100) + '%';
+  const hasPDF = !!mainPDFJS;
+  ['v-first','v-prev','v-next','v-last','v-zoom-in','v-zoom-out'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.disabled = !hasPDF;
+  });
+}
+
+function sendViewerToOrganizer() {
+  if (!mainPDFBytes) { toast('No file open', 'err'); return; }
+  orgPages = Array.from({ length: mainPDFJS.numPages }, (_, i) => ({
+    id: 'pg_' + Date.now() + '_' + i,
+    origIndex: i, rotation: 0, inserted: false, srcLabel: '',
+    bytes: mainPDFBytes, pdfJSDoc: null
+  }));
+  orgSelected.clear();
+  // Switch to organizer tab
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+  document.querySelector('[data-tab="organizer"]').classList.add('active');
+  document.getElementById('tab-organizer').classList.add('active');
+  activeTab = 'organizer';
+  orgRenderGrid();
+  orgUpdateUI();
+  toast('Sent to Organizer', 'inf');
+}
+
+// ════════════════════════════════════════
+// ORGANIZER
+// ════════════════════════════════════════
+function orgRenderGrid() {
+  const grid = document.getElementById('page-grid');
+  const empty = document.getElementById('org-empty');
+
+  if (!orgPages.length) {
+    grid.style.display = 'none';
+    empty.style.display = 'flex';
+    return;
+  }
+
+  empty.style.display = 'none';
+  grid.style.display = 'flex';
+  grid.innerHTML = '';
+
+  orgPages.forEach((pg, i) => {
+    const card = buildOrgCard(pg, i);
+    grid.appendChild(card);
+  });
+
+  // Async thumbnails
+  orgPages.forEach((pg, i) => orgRenderThumb(pg, i));
+}
+
+function buildOrgCard(pg, i) {
+  const card = document.createElement('div');
+  card.className = 'page-card' + (orgSelected.has(pg.id) ? ' selected' : '');
+  card.dataset.id  = pg.id;
+  card.dataset.idx = i;
+
+  const rotDeg = ((pg.rotation % 360) + 360) % 360;
+
+  card.innerHTML = `
+    <div class="page-thumb" id="thumb-${pg.id}">
+      <div class="ph-placeholder"><div class="ph-ico">📄</div><div>${i+1}</div></div>
+      ${rotDeg ? `<div class="page-badge badge-rot">↻${rotDeg}°</div>` : ''}
+      ${pg.inserted ? `<div class="page-badge badge-new">NEW</div>` : ''}
+      <div class="page-quick">
+        <div class="pq" onclick="orgQuickRot('${pg.id}')" title="Rotate CW">↻</div>
+        <div class="pq" onclick="orgQuickDup('${pg.id}')" title="Duplicate">⧉</div>
+        <div class="pq del" onclick="orgQuickDel('${pg.id}')" title="Delete">✕</div>
+      </div>
+    </div>
+    <div class="page-label">
+      <div class="pl-n">pg ${i+1}</div>
+      ${pg.srcLabel ? `<div class="pl-s">${esc(pg.srcLabel)}</div>` : (pg.origIndex !== i ? `<div class="pl-s">was ${pg.origIndex+1}</div>` : '')}
+    </div>`;
+
+  card.addEventListener('click', e => orgCardClick(e, pg.id, i));
+  card.draggable = true;
+  card.addEventListener('dragstart', e => orgDragStart(e, pg.id));
+  card.addEventListener('dragover',  e => orgDragOver(e, pg.id));
+  card.addEventListener('dragleave', e => { e.currentTarget.classList.remove('drag-before','drag-after'); });
+  card.addEventListener('drop',      e => orgDrop(e, pg.id));
+  card.addEventListener('dragend',   e => {
+    document.querySelectorAll('.page-card').forEach(c => c.classList.remove('dragging','drag-before','drag-after'));
+    orgDragSrcId = null;
+  });
+
+  return card;
+}
+
+async function orgRenderThumb(pg, idx) {
+  const el = document.getElementById('thumb-' + pg.id);
+  if (!el) return;
+  try {
+    let doc = mainPDFJS;
+    if (pg.bytes !== mainPDFBytes || pg.pdfJSDoc) {
+      if (!pg.pdfJSDoc) pg.pdfJSDoc = await pdfjsLib.getDocument({ data: pg.bytes.slice(0) }).promise;
+      doc = pg.pdfJSDoc;
+    }
+    const page = await doc.getPage(pg.origIndex + 1);
+    const totalRot = (page.rotate + pg.rotation + 360) % 360;
+    const baseVP = page.getViewport({ scale: 1, rotation: totalRot });
+    const scale = Math.min(108 / baseVP.width, 146 / baseVP.height, 2);
+    const vp = page.getViewport({ scale, rotation: totalRot });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    el.querySelector('.ph-placeholder')?.remove();
+    el.insertBefore(canvas, el.querySelector('.page-badge') || el.querySelector('.page-quick'));
+  } catch(e) {}
+}
+
+function orgUpdateUI() {
+  const hasFile = orgPages.length > 0;
+  const selCount = orgSelected.size;
+
+  document.getElementById('sp-no-file').style.display   = !hasFile ? 'block' : 'none';
+  document.getElementById('sp-sel').style.display       = selCount > 0 ? 'block' : 'none';
+  document.getElementById('sp-insert').style.display    = hasFile ? 'block' : 'none';
+  document.getElementById('sp-range').style.display     = hasFile ? 'block' : 'none';
+  document.getElementById('sp-export').style.display    = hasFile ? 'block' : 'none';
+
+  if (selCount > 0)
+    document.getElementById('sp-sel-count').textContent = selCount + ' page' + (selCount !== 1 ? 's' : '') + ' selected';
+
+  const selBtns = ['ob-dup','ob-rcw','ob-rccw','ob-r180','ob-del','ob-mf','ob-ml','ob-mr','ob-mla','ob-sw','ob-ex'];
+  selBtns.forEach(id => { const el = document.getElementById(id); if(el) el.disabled = !selCount; });
+  ['ob-ib','ob-ip','ob-exp'].forEach(id => { const el = document.getElementById(id); if(el) el.disabled = !hasFile; });
+}
+
+// ── Selection ──
+let orgLastClickIdx = null;
+function orgCardClick(e, id, idx) {
+  e.stopPropagation();
+  if (e.shiftKey && orgLastClickIdx !== null) {
+    const lo = Math.min(orgLastClickIdx, idx), hi = Math.max(orgLastClickIdx, idx);
+    for (let i = lo; i <= hi; i++) orgSelected.add(orgPages[i].id);
+  } else if (e.ctrlKey || e.metaKey) {
+    orgSelected.has(id) ? orgSelected.delete(id) : orgSelected.add(id);
+    orgLastClickIdx = idx;
+  } else {
+    if (orgSelected.size === 1 && orgSelected.has(id)) { orgSelected.clear(); orgLastClickIdx = null; }
+    else { orgSelected.clear(); orgSelected.add(id); orgLastClickIdx = idx; }
+  }
+  updateOrgCardClasses(); orgUpdateUI();
+}
+function updateOrgCardClasses() {
+  document.querySelectorAll('.page-card').forEach(c => c.classList.toggle('selected', orgSelected.has(c.dataset.id)));
+}
+function orgSelAll()   { orgPages.forEach(p => orgSelected.add(p.id)); updateOrgCardClasses(); orgUpdateUI(); }
+function orgSelNone()  { orgSelected.clear(); updateOrgCardClasses(); orgUpdateUI(); }
+function orgSelInv()   { orgPages.forEach(p => orgSelected.has(p.id) ? orgSelected.delete(p.id) : orgSelected.add(p.id)); updateOrgCardClasses(); orgUpdateUI(); }
+
+document.getElementById('org-canvas').addEventListener('click', e => {
+  if (e.target === document.getElementById('org-canvas') || e.target === document.getElementById('page-grid')) {
+    orgSelNone();
+  }
+});
+
+function orgSelectRange() {
+  const raw = document.getElementById('range-inp').value.trim();
+  if (!raw) return;
+  const idxs = parsePageRange(raw, orgPages.length);
+  orgSelected.clear();
+  idxs.forEach(i => { if (orgPages[i]) orgSelected.add(orgPages[i].id); });
+  updateOrgCardClasses(); orgUpdateUI();
+  toast(`Selected ${orgSelected.size} pages`, 'inf');
+}
+
+// ── Drag reorder ──
+function orgDragStart(e, id) {
+  orgDragSrcId = id;
+  e.dataTransfer.effectAllowed = 'move';
+  if (!orgSelected.has(id)) { orgSelected.clear(); orgSelected.add(id); updateOrgCardClasses(); orgUpdateUI(); }
+  setTimeout(() => document.querySelectorAll('.page-card').forEach(c => { if (orgSelected.has(c.dataset.id)) c.classList.add('dragging'); }), 0);
+}
+function orgDragOver(e, id) {
+  e.preventDefault(); e.stopPropagation();
+  if (orgSelected.has(id)) return;
+  document.querySelectorAll('.page-card').forEach(c => c.classList.remove('drag-before','drag-after'));
+  const card = document.querySelector(`[data-id="${id}"]`);
+  if (!card) return;
+  const rect = card.getBoundingClientRect();
+  card.classList.add(e.clientX < rect.left + rect.width / 2 ? 'drag-before' : 'drag-after');
+}
+function orgDrop(e, toId) {
+  e.preventDefault(); e.stopPropagation();
+  document.querySelectorAll('.page-card').forEach(c => c.classList.remove('drag-before','drag-after','dragging'));
+  if (!orgDragSrcId || orgSelected.has(toId)) return;
+  const card = document.querySelector(`[data-id="${toId}"]`);
+  const rect = card?.getBoundingClientRect();
+  const before = rect ? e.clientX < rect.left + rect.width / 2 : true;
+  const selPgs = orgPages.filter(p => orgSelected.has(p.id));
+  const rest = orgPages.filter(p => !orgSelected.has(p.id));
+  const toIdx = rest.findIndex(p => p.id === toId);
+  rest.splice(before ? toIdx : toIdx + 1, 0, ...selPgs);
+  orgPages = rest;
+  orgRenderGrid(); orgUpdateUI();
+  orgDragSrcId = null;
+}
+function orgCanvasDragOver(e) { e.preventDefault(); }
+function orgCanvasDrop(e) {
+  e.preventDefault();
+  const pdfs = [...e.dataTransfer.files].filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  if (pdfs.length) loadMainFile(pdfs[0]);
+}
+
+// ── Quick actions ──
+function orgQuickRot(id) { const p = orgPages.find(x => x.id===id); if(p){ p.rotation=(p.rotation+90)%360; orgRenderGrid(); orgUpdateUI(); } }
+function orgQuickDup(id) {
+  const idx = orgPages.findIndex(p => p.id===id); if(idx<0) return;
+  const clone = {...orgPages[idx], id:'pg_'+Date.now()+'_dup', inserted:true, srcLabel:'dup '+(idx+1)};
+  orgPages.splice(idx+1,0,clone); orgRenderGrid(); orgUpdateUI();
+  toast('Page duplicated','ok');
+}
+function orgQuickDel(id) {
+  if (orgPages.length<=1) { toast('Cannot delete the only page','err'); return; }
+  orgPages = orgPages.filter(p => p.id!==id); orgSelected.delete(id);
+  orgRenderGrid(); orgUpdateUI();
+}
+
+// ── Edit ops ──
+function getSelIdxs() { return orgPages.map((p,i) => orgSelected.has(p.id) ? i : -1).filter(i=>i>=0); }
+
+function orgDelete() {
+  if (!orgSelected.size) return;
+  if (orgSelected.size === orgPages.length && !confirm('Delete ALL pages?')) return;
+  orgPages = orgPages.filter(p => !orgSelected.has(p.id));
+  orgSelected.clear();
+  orgRenderGrid(); orgUpdateUI();
+  toast('Deleted pages','inf');
+}
+function orgDuplicate() {
+  if (!orgSelected.size) return;
+  const idxs = getSelIdxs();
+  const after = Math.max(...idxs);
+  const clones = idxs.map(i => ({...orgPages[i], id:'pg_'+Date.now()+'_'+Math.random(), inserted:true, srcLabel:'dup '+(i+1)}));
+  orgPages.splice(after+1,0,...clones);
+  orgSelected.clear(); clones.forEach(c=>orgSelected.add(c.id));
+  orgRenderGrid(); orgUpdateUI();
+  toast(`Duplicated ${clones.length} page(s)`,'ok');
+}
+function orgRotate(deg) {
+  if (!orgSelected.size) return;
+  orgPages.forEach(p => { if(orgSelected.has(p.id)) p.rotation=(p.rotation+deg+360)%360; });
+  orgRenderGrid(); orgUpdateUI();
+}
+function orgSwap() {
+  const sel = getSelIdxs();
+  if (sel.length !== 2) { toast('Select exactly 2 pages to swap','err'); return; }
+  [orgPages[sel[0]], orgPages[sel[1]]] = [orgPages[sel[1]], orgPages[sel[0]]];
+  orgRenderGrid(); orgUpdateUI();
+  toast('Pages swapped','ok');
+}
+function orgMove(dir) {
+  if (!orgSelected.size) return;
+  const idxs = getSelIdxs().sort((a,b)=>a-b);
+  if (dir==='first')      { const s=idxs.map(i=>orgPages[i]); const r=orgPages.filter((_,i)=>!idxs.includes(i)); orgPages=[...s,...r]; }
+  else if (dir==='last')  { const s=idxs.map(i=>orgPages[i]); const r=orgPages.filter((_,i)=>!idxs.includes(i)); orgPages=[...r,...s]; }
+  else if (dir==='left')  { const np=[...orgPages]; for(const i of idxs){if(i>0)[np[i],np[i-1]]=[np[i-1],np[i]];} orgPages=np; }
+  else if (dir==='right') { const np=[...orgPages]; for(const i of [...idxs].reverse()){if(i<np.length-1)[np[i],np[i+1]]=[np[i+1],np[i]];} orgPages=np; }
+  orgRenderGrid(); orgUpdateUI();
+}
+
+// ── Insert blank ──
+function openInsertBlankModal() {
+  if (!orgPages.length && !mainPDFBytes) { toast('Open a file first', 'err'); return; }
+  openModal('Insert Blank Page', `
+    <div class="modal-note">A blank white page will be inserted at the chosen position.</div>
+    <div class="field"><label>Insert before page number (${orgPages.length+1} = end)</label>
+      <input type="number" id="m-bp" value="${orgPages.length+1}" min="1" max="${orgPages.length+1}"></div>
+    <div class="field"><label>Width (pt) — A4 = 595</label><input type="number" id="m-bw" value="595"></div>
+    <div class="field"><label>Height (pt) — A4 = 842</label><input type="number" id="m-bh" value="842"></div>`,
+  async () => {
+    const pos = parseInt(document.getElementById('m-bp').value)||1;
+    const w   = parseFloat(document.getElementById('m-bw').value)||595;
+    const h   = parseFloat(document.getElementById('m-bh').value)||842;
+    const blankDoc = await PDFLib.PDFDocument.create();
+    blankDoc.addPage([w, h]);
+    const blankBytes = (await blankDoc.save()).buffer;
+    const np = { id:'pg_'+Date.now()+'_blank', origIndex:0, rotation:0, inserted:true, srcLabel:'blank', bytes:blankBytes, pdfJSDoc:null };
+    orgPages.splice(Math.max(0,Math.min(pos-1,orgPages.length)),0,np);
+    orgSelected.clear(); orgSelected.add(np.id);
+    orgRenderGrid(); orgUpdateUI();
+    closeModal();
+    toast('Blank page inserted at pos '+pos,'ok');
+  });
+}
+
+// ── Insert from PDF ──
+function openInsertPDFModal() {
+  openModal('Insert Pages from PDF', `
+    <div class="modal-note">Pages from the chosen file will be inserted into the current document.</div>
+    <div class="field"><label>PDF File</label>
+      <button class="btn" onclick="document.getElementById('m-ipf').click()">📂 Choose PDF…</button>
+      <input type="file" id="m-ipf" accept=".pdf,application/pdf" style="display:none">
+      <div id="m-ipf-name" style="margin-top:6px;font-family:var(--font-mono);font-size:0.6rem;color:var(--text2)">No file chosen</div></div>
+    <div class="field"><label>Pages from file (e.g. 1-3, 5 — blank = all)</label><input type="text" id="m-ipr" placeholder="all"></div>
+    <div class="field"><label>Insert before page (${orgPages.length+1} = end)</label>
+      <input type="number" id="m-ipp" value="${orgPages.length+1}" min="1" max="${orgPages.length+1}"></div>`,
+  async () => {
+    const fEl = document.getElementById('m-ipf');
+    if (!fEl.files[0]) { toast('Choose a PDF','err'); return; }
+    const rangeStr = document.getElementById('m-ipr').value.trim();
+    const pos = parseInt(document.getElementById('m-ipp').value)||1;
+    progress(0.1);
+    try {
+      const srcFile = fEl.files[0];
+      const srcBytes = await srcFile.arrayBuffer();
+      const srcDoc = await PDFLib.PDFDocument.load(srcBytes,{ignoreEncryption:true});
+      const srcCount = srcDoc.getPageCount();
+      const idxs = rangeStr ? parsePageRange(rangeStr, srcCount) : Array.from({length:srcCount},(_,i)=>i);
+      if (!idxs.length) { toast('No valid pages','err'); progress(1); return; }
+      const label = srcFile.name.replace(/\.pdf$/i,'').slice(0,12);
+      const newPgs = idxs.map((oi,i) => ({id:'pg_'+Date.now()+'_i'+i, origIndex:oi, rotation:0, inserted:true, srcLabel:label, bytes:srcBytes, pdfJSDoc:null}));
+      orgPages.splice(Math.max(0,Math.min(pos-1,orgPages.length)),0,...newPgs);
+      orgSelected.clear(); newPgs.forEach(p=>orgSelected.add(p.id));
+      closeModal(); orgRenderGrid(); orgUpdateUI();
+      toast(`Inserted ${newPgs.length} page(s)`,'ok');
+    } catch(e) { toast('Error: '+e.message,'err'); }
+    progress(1);
+  });
+  setTimeout(()=>{ document.getElementById('m-ipf')?.addEventListener('change',e=>{ const f=e.target.files[0]; if(f) document.getElementById('m-ipf-name').textContent=f.name; }); },80);
+}
+
+// ── Replace pages ──
+function openReplaceModal() {
+  const selI = getSelIdxs();
+  if (!selI.length) { toast('Select pages to replace','err'); return; }
+  openModal('Replace Selected Pages', `
+    <div class="modal-note">The selected ${selI.length} page(s) will be replaced with pages from the chosen file, in order.</div>
+    <div class="field"><label>Replacement PDF</label>
+      <button class="btn" onclick="document.getElementById('m-rpf').click()">📂 Choose PDF…</button>
+      <input type="file" id="m-rpf" accept=".pdf,application/pdf" style="display:none">
+      <div id="m-rpf-name" style="margin-top:6px;font-family:var(--font-mono);font-size:0.6rem;color:var(--text2)">No file chosen</div></div>
+    <div class="field"><label>Pages from replacement PDF (blank = all)</label><input type="text" id="m-rpr" placeholder="all"></div>`,
+  async () => {
+    const fEl = document.getElementById('m-rpf');
+    if (!fEl.files[0]) { toast('Choose a PDF','err'); return; }
+    progress(0.1);
+    try {
+      const srcFile = fEl.files[0];
+      const srcBytes = await srcFile.arrayBuffer();
+      const srcDoc = await PDFLib.PDFDocument.load(srcBytes,{ignoreEncryption:true});
+      const srcCount = srcDoc.getPageCount();
+      const rangeStr = document.getElementById('m-rpr').value.trim();
+      const idxs = rangeStr ? parsePageRange(rangeStr, srcCount) : Array.from({length:srcCount},(_,i)=>i);
+      const label = srcFile.name.replace(/\.pdf$/i,'').slice(0,12);
+      const selIdxs2 = getSelIdxs();
+      let cnt = 0;
+      selIdxs2.forEach((pi,i)=>{ if(i>=idxs.length) return; orgPages[pi]={...orgPages[pi],origIndex:idxs[i],rotation:0,inserted:true,srcLabel:label,bytes:srcBytes,pdfJSDoc:null}; cnt++; });
+      closeModal(); orgRenderGrid(); orgUpdateUI();
+      toast(`Replaced ${cnt} page(s)`,'ok');
+    } catch(e) { toast('Error: '+e.message,'err'); }
+    progress(1);
+  });
+  setTimeout(()=>{ document.getElementById('m-rpf')?.addEventListener('change',e=>{ const f=e.target.files[0]; if(f) document.getElementById('m-rpf-name').textContent=f.name; }); },80);
+}
+
+// ── Extract ──
+async function orgExtract() {
+  if (!orgSelected.size) { toast('Select pages first','err'); return; }
+  progress(0.1);
+  try {
+    const out = await PDFLib.PDFDocument.create();
+    const selPgs = orgPages.filter(p=>orgSelected.has(p.id));
+    for (const pg of selPgs) {
+      const srcDoc = await PDFLib.PDFDocument.load(pg.bytes,{ignoreEncryption:true});
+      const [copied] = await out.copyPages(srcDoc,[pg.origIndex]);
+      const rot = ((copied.getRotation().angle + pg.rotation) + 360) % 360;
+      copied.setRotation(PDFLib.degrees(rot));
+      out.addPage(copied);
+    }
+    const bytes = await out.save();
+    dlBytes(bytes, 'extracted_'+orgSelected.size+'pages.pdf');
+    toast(`Extracted ${orgSelected.size} pages`,'ok');
+  } catch(e) { toast('Extract error: '+e.message,'err'); }
+  progress(1);
+}
+
+// ── Export ──
+async function orgExport() {
+  if (!orgPages.length) return;
+  progress(0.1);
+  try {
+    const out = await PDFLib.PDFDocument.create();
+    for (let i=0;i<orgPages.length;i++) {
+      progress(0.1+0.85*(i/orgPages.length));
+      const pg = orgPages[i];
+      const srcDoc = await PDFLib.PDFDocument.load(pg.bytes,{ignoreEncryption:true});
+      const [copied] = await out.copyPages(srcDoc,[pg.origIndex]);
+      const rot = ((copied.getRotation().angle+pg.rotation)+360)%360;
+      copied.setRotation(PDFLib.degrees(rot));
+      out.addPage(copied);
+    }
+    const bytes = await out.save();
+    const baseName = mainFileName.replace(/\.pdf$/i,'')||'document';
+    dlBytes(bytes, baseName+'_organized.pdf');
+    toast('Exported PDF ('+fmtSize(bytes.length)+')','ok');
+  } catch(e) { toast('Export error: '+e.message,'err'); console.error(e); }
+  progress(1);
+}
+
+function sendOrgToSplit() {
+  // Switch to split tab and carry the current source file
+  splitPDFBytes = mainPDFBytes;
+  splitFileName = mainFileName;
+  splitPageCount = mainPDFJS ? mainPDFJS.numPages : 0;
+  document.getElementById('split-file-info').innerHTML = `<span style="color:var(--accent2)">${esc(splitFileName)}</span> · ${splitPageCount} pages`;
+  document.getElementById('split-btn').disabled = !splitPDFBytes;
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelector('[data-tab="split"]').classList.add('active');
+  document.getElementById('tab-split').classList.add('active');
+  activeTab = 'split';
+  updateSplitPreview();
+  toast('Sent to Split','inf');
+}
+
+// ════════════════════════════════════════
+// MERGE
+// ════════════════════════════════════════
+let mergeFiles = []; // { file, pages, id }
+let mergeDragSrc = null;
+
+function triggerMergeAdd() { document.getElementById('merge-input').click(); }
+function onMergeInput(evt) {
+  [...evt.target.files].filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))
+    .forEach(f=>mergeAddFile(f));
+  evt.target.value='';
+}
+
+function mergeAddFile(file) {
+  const id = 'mf_'+Date.now()+'_'+Math.random();
+  mergeFiles.push({ file, pages: null, id });
+  renderMergeList();
+  // Count pages async
+  file.arrayBuffer().then(buf => PDFLib.PDFDocument.load(buf,{ignoreEncryption:true})).then(doc => {
+    const entry = mergeFiles.find(f=>f.id===id);
+    if (entry) { entry.pages = doc.getPageCount(); renderMergeList(); }
+  }).catch(()=>{});
+}
+
+// Drop zone for merge tab
+const mergeDZ = document.getElementById('merge-dz');
+mergeDZ.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); mergeDZ.classList.add('over'); });
+mergeDZ.addEventListener('dragleave', () => mergeDZ.classList.remove('over'));
+mergeDZ.addEventListener('drop', e => {
+  e.preventDefault(); e.stopPropagation(); mergeDZ.classList.remove('over');
+  [...e.dataTransfer.files].filter(f=>f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf'))
+    .forEach(f=>mergeAddFile(f));
+});
+
+function renderMergeList() {
+  const list = document.getElementById('merge-list');
+  const hint = document.getElementById('merge-hint');
+  const badge = document.getElementById('merge-badge');
+  const btn = document.getElementById('merge-btn');
+
+  badge.textContent = mergeFiles.length + ' file' + (mergeFiles.length!==1?'s':'');
+  btn.disabled = mergeFiles.length < 2;
+  hint.style.display = mergeFiles.length > 1 ? 'block' : 'none';
+
+  list.innerHTML = mergeFiles.map((f,i) => `
+    <div class="merge-item" data-mid="${f.id}" draggable="true">
+      <div class="mi-num">${i+1}</div>
+      <div>
+        <div class="mi-name">${esc(f.file.name)}</div>
+      </div>
+      <div class="mi-size">${fmtSize(f.file.size)}</div>
+      <div class="mi-pages">${f.pages!=null?f.pages+' pg':'…'}</div>
+      <div class="mi-actions"><button class="mi-btn" onclick="mergeRemove('${f.id}')">✕</button></div>
+    </div>`).join('');
+
+  // Stats
+  const totalSize = mergeFiles.reduce((s,f)=>s+f.file.size,0);
+  const totalPages = mergeFiles.reduce((s,f)=>s+(typeof f.pages==='number'?f.pages:0),0);
+  document.getElementById('ms-files').textContent = mergeFiles.length;
+  document.getElementById('ms-pages').textContent = totalPages;
+  document.getElementById('ms-size').textContent  = fmtSize(totalSize);
+
+  // Drag events
+  document.querySelectorAll('.merge-item').forEach(el => {
+    el.addEventListener('dragstart', e => { mergeDragSrc=el.dataset.mid; e.dataTransfer.effectAllowed='move'; setTimeout(()=>el.classList.add('dragging'),0); });
+    el.addEventListener('dragover',  e => { e.preventDefault(); if(el.dataset.mid===mergeDragSrc)return; const r=el.getBoundingClientRect(); el.classList.remove('drag-over-top','drag-over-bot'); el.classList.add(e.clientY<r.top+r.height/2?'drag-over-top':'drag-over-bot'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over-top','drag-over-bot'));
+    el.addEventListener('drop', e => {
+      e.preventDefault(); if(!mergeDragSrc||el.dataset.mid===mergeDragSrc)return;
+      const r=el.getBoundingClientRect(); const before=e.clientY<r.top+r.height/2;
+      const srcIdx=mergeFiles.findIndex(f=>f.id===mergeDragSrc), toIdx=mergeFiles.findIndex(f=>f.id===el.dataset.mid);
+      const [moved]=mergeFiles.splice(srcIdx,1); let ins=toIdx>srcIdx?toIdx-1:toIdx; if(!before) ins++;
+      mergeFiles.splice(Math.min(ins,mergeFiles.length),0,moved);
+      document.querySelectorAll('.merge-item').forEach(x=>x.classList.remove('dragging','drag-over-top','drag-over-bot'));
+      renderMergeList(); mergeDragSrc=null;
+    });
+    el.addEventListener('dragend',()=>{ document.querySelectorAll('.merge-item').forEach(x=>x.classList.remove('dragging','drag-over-top','drag-over-bot')); mergeDragSrc=null; });
+  });
+}
+
+function mergeRemove(id) { mergeFiles=mergeFiles.filter(f=>f.id!==id); renderMergeList(); }
+function clearMergeList() { if(mergeFiles.length&&!confirm('Clear all files?'))return; mergeFiles=[]; renderMergeList(); }
+
+async function doMerge() {
+  if (mergeFiles.length<2) return;
+  progress(0.05);
+  try {
+    const out = await PDFLib.PDFDocument.create();
+    for (let i=0;i<mergeFiles.length;i++) {
+      progress(0.05+0.9*(i/mergeFiles.length));
+      const buf = await mergeFiles[i].file.arrayBuffer();
+      let src;
+      try { src = await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true}); }
+      catch(e) { toast(`Skipped "${mergeFiles[i].file.name}": ${e.message}`,'err'); continue; }
+      const copied = await out.copyPages(src, src.getPageIndices());
+      copied.forEach(p=>out.addPage(p));
+    }
+    const bytes = await out.save();
+    const name = (document.getElementById('merge-out-name').value.trim()||'merged')+'.pdf';
+    dlBytes(bytes, name);
+    toast('Merged PDF downloaded ('+fmtSize(bytes.length)+')','ok');
+  } catch(e) { toast('Merge error: '+e.message,'err'); }
+  progress(1);
+}
+
+// ════════════════════════════════════════
+// SPLIT
+// ════════════════════════════════════════
+let splitPDFBytes = null;
+let splitFileName = '';
+let splitPageCount = 0;
+let splitMode = 'each';
+
+function triggerSplitOpen() { document.getElementById('split-input').click(); }
+function onSplitInput(evt) {
+  const f=evt.target.files[0]; if(!f) return;
+  loadSplitFile(f); evt.target.value='';
+}
+
+async function loadSplitFile(file) {
+  progress(0.2);
+  try {
+    splitFileName = file.name;
+    splitPDFBytes = await file.arrayBuffer();
+    const doc = await PDFLib.PDFDocument.load(splitPDFBytes,{ignoreEncryption:true});
+    splitPageCount = doc.getPageCount();
+    document.getElementById('split-file-info').innerHTML = `<span style="color:var(--accent2)">${esc(splitFileName)}</span> · ${splitPageCount} pages`;
+    document.getElementById('split-btn').disabled = false;
+    updateSplitPreview();
+    toast('Loaded: '+splitFileName,'ok');
+  } catch(e) { toast('Failed to load: '+e.message,'err'); }
+  progress(1);
+}
+
+function setSplitMode(m) {
+  splitMode = m;
+  document.querySelectorAll('.mode-opt').forEach(el => el.classList.toggle('active', el.dataset.mode===m));
+  document.getElementById('split-n-field').style.display = m==='every' ? 'block' : 'none';
+  document.getElementById('split-ranges-field').style.display = m==='ranges' ? 'block' : 'none';
+  updateSplitPreview();
+}
+
+['split-n','split-ranges','split-prefix'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateSplitPreview);
+});
+
+function updateSplitPreview() {
+  const el = document.getElementById('split-preview');
+  if (!splitPDFBytes || !splitPageCount) { el.innerHTML = 'Open a file to see preview.'; return; }
+  const groups = getSplitGroups();
+  if (!groups) { el.innerHTML = '<span style="color:var(--danger)">Invalid ranges.</span>'; return; }
+  const prefix = document.getElementById('split-prefix').value.trim()||'split';
+  el.innerHTML = `Will create <span class="sp-count">${groups.length}</span> file(s):<br>` +
+    groups.slice(0,8).map((g,i)=>`${prefix}_part${i+1}.pdf → pages ${g.map(n=>n+1).join(', ')}`).join('<br>') +
+    (groups.length>8 ? `<br>…and ${groups.length-8} more` : '');
+}
+
+function getSplitGroups() {
+  if (!splitPageCount) return null;
+  if (splitMode==='each') return Array.from({length:splitPageCount},(_,i)=>[i]);
+  if (splitMode==='every') {
+    const n=parseInt(document.getElementById('split-n').value)||1;
+    const gs=[]; for(let i=0;i<splitPageCount;i+=n) gs.push(Array.from({length:Math.min(n,splitPageCount-i)},(_,j)=>i+j));
+    return gs;
+  }
+  if (splitMode==='ranges') {
+    const raw=document.getElementById('split-ranges').value;
+    const parts=raw.split(',').map(s=>s.trim()).filter(Boolean);
+    const gs=[];
+    for(const p of parts){ const idxs=parsePageRange(p,splitPageCount); if(idxs.length) gs.push(idxs); }
+    return gs.length ? gs : null;
+  }
+  return null;
+}
+
+async function doSplit() {
+  if (!splitPDFBytes) { toast('Open a PDF first','err'); return; }
+  const groups = getSplitGroups();
+  if (!groups||!groups.length) { toast('No valid groups to split','err'); return; }
+  const prefix = document.getElementById('split-prefix').value.trim()||'split';
+  document.getElementById('split-status').textContent = 'Splitting…';
+  progress(0.05);
+  try {
+    for (let gi=0;gi<groups.length;gi++) {
+      const grp=groups[gi];
+      const out=await PDFLib.PDFDocument.create();
+      const src=await PDFLib.PDFDocument.load(splitPDFBytes,{ignoreEncryption:true});
+      const copied=await out.copyPages(src,grp);
+      copied.forEach(p=>out.addPage(p));
+      const bytes=await out.save();
+      dlBytes(bytes,`${prefix}_part${gi+1}.pdf`);
+      await new Promise(r=>setTimeout(r,100));
+      progress(0.05+0.93*(gi+1)/groups.length);
+    }
+    document.getElementById('split-status').textContent = `Done — ${groups.length} files created.`;
+    toast(`Split into ${groups.length} PDF file(s)`,'ok');
+  } catch(e) { toast('Split error: '+e.message,'err'); document.getElementById('split-status').textContent='Error: '+e.message; }
+  progress(1);
+}
+
+// ════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════
+function openModal(title, bodyHtml, onOk) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-ok').onclick = onOk;
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+document.getElementById('modal-bg').addEventListener('click', e => { if(e.target===document.getElementById('modal-bg')) closeModal(); });
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function parsePageRange(str, max) {
+  const set=new Set();
+  str.split(',').forEach(part=>{
+    part=part.trim();
+    const m=part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if(m) { for(let i=+m[1];i<=+m[2];i++) if(i>=1&&i<=max) set.add(i-1); }
+    else { const n=parseInt(part); if(!isNaN(n)&&n>=1&&n<=max) set.add(n-1); }
+  });
+  return [...set].sort((a,b)=>a-b);
+}
+
+function dlBytes(bytes, name) {
+  const blob=new Blob([bytes],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+function fmtSize(b) {
+  if(!b) return '—';
+  if(b<1024) return b+'B';
+  if(b<1048576) return (b/1024).toFixed(1)+'KB';
+  return (b/1048576).toFixed(2)+'MB';
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+let toastTmr;
+function toast(msg, type='inf') {
+  const el=document.getElementById('toast');
+  el.textContent=(type==='ok'?'✓ ':type==='err'?'✗ ':'')+msg;
+  el.className=type+' show';
+  clearTimeout(toastTmr);
+  toastTmr=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+let progTmr;
+function progress(p) {
+  const bar=document.getElementById('prog-bar');
+  bar.style.transform=`scaleX(${p})`;
+  clearTimeout(progTmr);
+  if(p>=1) progTmr=setTimeout(()=>{bar.style.transform='scaleX(0)';},600);
+}
+
+// ── Keyboard shortcuts ──
+document.addEventListener('keydown', e => {
+  const inInput = ['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName);
+  if (inInput) return;
+  if (document.getElementById('modal-bg').classList.contains('open')) return;
+
+  // Viewer shortcuts
+  if (activeTab==='viewer') {
+    if (e.key==='ArrowRight'||e.key==='ArrowDown') { e.preventDefault(); viewGoTo(viewPage+1); }
+    if (e.key==='ArrowLeft' ||e.key==='ArrowUp')   { e.preventDefault(); viewGoTo(viewPage-1); }
+    if (e.key==='+') setZoom(viewZoom+0.2);
+    if (e.key==='-') setZoom(viewZoom-0.2);
+  }
+
+  // Organizer shortcuts
+  if (activeTab==='organizer') {
+    if ((e.ctrlKey||e.metaKey)&&e.key==='a') { e.preventDefault(); orgSelAll(); }
+    if (e.key==='Escape') orgSelNone();
+    if ((e.key==='Delete'||e.key==='Backspace')&&orgSelected.size) { e.preventDefault(); orgDelete(); }
+    if ((e.ctrlKey||e.metaKey)&&e.key==='d') { e.preventDefault(); orgDuplicate(); }
+    if (e.key==='ArrowLeft' &&orgSelected.size) orgMove('left');
+    if (e.key==='ArrowRight'&&orgSelected.size) orgMove('right');
+  }
+});
+
+// ── Init ──
+updateViewerUI();
+setSplitMode('each');
+renderMergeList();
+orgUpdateUI();
+</script>
+</body>
+</html>
